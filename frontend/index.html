@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dropship Destroyer — Find the Real Source</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+</head>
+<body>
+  <!-- Cartoon Sky & Floating Clouds -->
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="cloud cloud-4"></div>
+  </div>
+
+  <main class="page-wrapper">
+    <!-- Top Brand Header (Clickable to return home) -->
+    <header class="brand-header">
+      <button type="button" id="home-reset-btn" class="brand-button" title="Back to Home">
+        <img
+          src="assets/logo.png"
+          alt="Dropship Destroyer Logo"
+          class="brand-logo"
+          onerror="this.style.display='none'"
+        />
+        <div class="brand-title-stack">
+          <span class="brand-top">DROPSHIP</span>
+          <span class="brand-bottom">DESTROYER</span>
+        </div>
+      </button>
+    </header>
+
+    <!-- Shared Search & Currency Controls -->
+    <section class="search-panel comic-card">
+      <form id="search-form" class="search-form" novalidate>
+        <div class="input-row">
+          <input
+            type="text"
+            id="query-input"
+            class="search-input"
+            placeholder="Enter URL or Product name..."
+            autocomplete="off"
+            required
+          />
+          <button type="submit" id="submit-btn" class="destroy-btn">
+            DESTROY
+          </button>
+        </div>
+
+        <div class="controls-row">
+          <label for="currency-select" class="currency-label">
+            Currency:
+            <select id="currency-select" class="currency-select">
+              <option value="AUD" selected>Australia: $ Dollar (AUD)</option>
+              <option value="USD">United States: $ Dollar (USD)</option>
+              <option value="NZD">New Zealand: $ Dollar (NZD)</option>
+              <option value="GBP">United Kingdom: £ Pound (GBP)</option>
+              <option value="EUR">Europe: € Euro (EUR)</option>
+              <option value="CAD">Canada: $ Dollar (CAD)</option>
+            </select>
+          </label>
+          <span class="input-hint">Paste any product link or type the item name</span>
+        </div>
+      </form>
+
+      <!-- Error Banner -->
+      <div id="error-banner" class="error-banner hidden" role="alert"></div>
+    </section>
+
+    <!-- Loading Indicator -->
+    <section id="loading-view" class="loading-box comic-card hidden" aria-live="polite">
+      <div class="spinner"></div>
+      <p class="loading-text">Tracking down the original supplier on AliExpress...</p>
+    </section>
+
+    <!-- VIEW 1: HOME PAGE INFO CARDS -->
+    <section id="home-view" class="home-grid">
+      <article class="comic-card info-card">
+        <h2 class="card-heading">How Dropship Destroyer Works:</h2>
+        <ol class="steps-list">
+          <li>
+            <span class="step-badge">1</span>
+            <span>Enter a product URL or product name</span>
+          </li>
+          <li>
+            <span class="step-badge">2</span>
+            <span>We search to see if the item is dropshipped</span>
+          </li>
+          <li>
+            <span class="step-badge">3</span>
+            <span>You see the original price &amp; buy straight from the source</span>
+          </li>
+        </ol>
+      </article>
+
+      <article class="comic-card info-card">
+        <h2 class="card-heading">What Is Dropshipping?</h2>
+        <p class="info-body">
+          Many trendy online stores don't actually make or stock their own products. Instead, they list items from marketplaces like AliExpress at a 2× to 5× markup and ship them straight from the factory to your door.
+        </p>
+        <p class="info-body">
+          <strong>Dropship Destroyer</strong> strips away the branding and finds the exact—or closest—original listing so you keep the markup in your pocket.
+        </p>
+      </article>
+    </section>
+
+    <!-- VIEW 2: ITEM SEARCH RESULTS -->
+    <section id="results-view" class="results-section hidden">
+      <!-- Matched Product Banner -->
+      <div class="source-banner comic-card">
+        <div class="source-main">
+          <span class="source-tag" id="source-type-badge">MATCHED PRODUCT</span>
+          <h2 id="matched-product-name" class="matched-title">PRODUCT NAME</h2>
+          <p class="disclaimer-text">
+            Product may not be identical &bull; Best Source: <strong>AliExpress</strong>
+          </p>
+        </div>
+
+        <div id="store-price-box" class="store-price-box hidden">
+          <span class="store-price-label">Store Price Found</span>
+          <span id="store-price-value" class="store-price-value">$0.00</span>
+        </div>
+      </div>
+
+      <!-- Optional Backend Notes -->
+      <ul id="notes-list" class="notes-list hidden"></ul>
+
+      <!-- 3-Column Pick Grid -->
+      <div class="picks-grid">
+        <!-- Card 1: CHEAPEST -->
+        <article class="comic-card pick-card" id="card-cheapest">
+          <div class="pick-badge badge-cheapest">CHEAPEST</div>
+          <div class="pick-content" id="content-cheapest"></div>
+        </article>
+
+        <!-- Card 2: BEST VALUE -->
+        <article class="comic-card pick-card pick-featured" id="card-best-value">
+          <div class="pick-badge badge-value">BEST VALUE</div>
+          <div class="pick-content" id="content-best-value"></div>
+        </article>
+
+        <!-- Card 3: BEST REVIEWED -->
+        <article class="comic-card pick-card" id="card-highest-rated">
+          <div class="pick-badge badge-reviewed">BEST REVIEWED</div>
+          <div class="pick-content" id="content-highest-rated"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
