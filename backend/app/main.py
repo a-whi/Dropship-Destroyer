@@ -23,12 +23,17 @@ app = FastAPI(title="Drop Ship Destroyer API", version="0.1.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Tighten to your Vercel domain once deployed
+    allow_origins=[
+        "https://dropship-destroyer-frontend.vercel.app",
+        "https://dropship-destroyer-frontend-git-main-a-whi.vercel.app",
+        "http://127.0.0.1:5500",
+        "http://localhost:5500",
+    ],
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
 
 @app.get("/health")
 async def health_check() -> dict[str, str]:
