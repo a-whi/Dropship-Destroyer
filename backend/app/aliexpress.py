@@ -23,64 +23,64 @@ def _sign_params(params: dict[str, str], app_secret: str) -> str:
     return hashlib.md5(string_to_sign.encode("utf-8")).hexdigest().upper()
 
 
-def _mock_products(query: str, currency: str) -> list[dict[str, Any]]:
-    q = query.title()
-    return [
-        {
-            "product_id": "1005000001",
-            "product_title": f"{q} - Direct Factory Edition",
-            "target_sale_price": "14.50",
-            "target_sale_price_currency": currency,
-            "product_main_image_url": "https://ae01.alicdn.com/kf/mock_value.jpg",
-            "promotion_link": f"https://s.click.aliexpress.com/e/_mock_value?q={quote_plus(query)}",
-            "evaluate_rate": "97.8%",
-            "lastest_volume": 420,
-        },
-        {
-            "product_id": "1005000002",
-            "product_title": f"Original {q} Heavy Duty",
-            "target_sale_price": "26.90",
-            "target_sale_price_currency": currency,
-            "product_main_image_url": "https://ae01.alicdn.com/kf/mock_rated.jpg",
-            "promotion_link": f"https://s.click.aliexpress.com/e/_mock_rated?q={quote_plus(query)}",
-            "evaluate_rate": "99.1%",
-            "lastest_volume": 1150,
-        },
-        {
-            "product_id": "1005000003",
-            "product_title": f"Budget {q} Basic Model",
-            "target_sale_price": "7.80",
-            "target_sale_price_currency": currency,
-            "product_main_image_url": "https://ae01.alicdn.com/kf/mock_cheap.jpg",
-            "promotion_link": f"https://s.click.aliexpress.com/e/_mock_cheap?q={quote_plus(query)}",
-            "evaluate_rate": None,
-            "lastest_volume": 3,
-        },
-        {
-            "product_id": "1005000004",
-            "product_title": f"Unreviewed {q} New Listing",
-            "target_sale_price": "19.00",
-            "target_sale_price_currency": currency,
-            "product_main_image_url": "https://ae01.alicdn.com/kf/mock_unreviewed.jpg",
-            "promotion_link": f"https://s.click.aliexpress.com/e/_mock_unrev?q={quote_plus(query)}",
-            "evaluate_rate": None,
-            "lastest_volume": 0,
-        },
-    ]
+# def _mock_products(query: str, currency: str) -> list[dict[str, Any]]:
+#     q = query.title()
+#     return [
+#         {
+#             "product_id": "1005000001",
+#             "product_title": f"{q} - Direct Factory Edition",
+#             "target_sale_price": "14.50",
+#             "target_sale_price_currency": currency,
+#             "product_main_image_url": "https://ae01.alicdn.com/kf/mock_value.jpg",
+#             "promotion_link": f"https://s.click.aliexpress.com/e/_mock_value?q={quote_plus(query)}",
+#             "evaluate_rate": "97.8%",
+#             "lastest_volume": 420,
+#         },
+#         {
+#             "product_id": "1005000002",
+#             "product_title": f"Original {q} Heavy Duty",
+#             "target_sale_price": "26.90",
+#             "target_sale_price_currency": currency,
+#             "product_main_image_url": "https://ae01.alicdn.com/kf/mock_rated.jpg",
+#             "promotion_link": f"https://s.click.aliexpress.com/e/_mock_rated?q={quote_plus(query)}",
+#             "evaluate_rate": "99.1%",
+#             "lastest_volume": 1150,
+#         },
+#         {
+#             "product_id": "1005000003",
+#             "product_title": f"Budget {q} Basic Model",
+#             "target_sale_price": "7.80",
+#             "target_sale_price_currency": currency,
+#             "product_main_image_url": "https://ae01.alicdn.com/kf/mock_cheap.jpg",
+#             "promotion_link": f"https://s.click.aliexpress.com/e/_mock_cheap?q={quote_plus(query)}",
+#             "evaluate_rate": None,
+#             "lastest_volume": 3,
+#         },
+#         {
+#             "product_id": "1005000004",
+#             "product_title": f"Unreviewed {q} New Listing",
+#             "target_sale_price": "19.00",
+#             "target_sale_price_currency": currency,
+#             "product_main_image_url": "https://ae01.alicdn.com/kf/mock_unreviewed.jpg",
+#             "promotion_link": f"https://s.click.aliexpress.com/e/_mock_unrev?q={quote_plus(query)}",
+#             "evaluate_rate": None,
+#             "lastest_volume": 0,
+#         },
+#     ]
 
 
 async def search_aliexpress_products(
     keywords: str,
     currency: str = "AUD",
-    page_size: int = 10,
+    page_size: int = 30,
 ) -> list[dict[str, Any]]:
-    use_mock = os.getenv("USE_MOCK_API", "true").lower() == "true"
+    # use_mock = os.getenv("USE_MOCK_API", "true").lower() == "true"
     app_key = os.getenv("ALIEXPRESS_APP_KEY", "")
     app_secret = os.getenv("ALIEXPRESS_APP_SECRET", "")
     tracking_id = os.getenv("ALIEXPRESS_TRACKING_ID", "default")
 
-    if use_mock or not app_key or not app_secret:
-        return _mock_products(keywords, currency)[:page_size]
+    # if use_mock or not app_key or not app_secret:
+    #     return _mock_products(keywords, currency)[:page_size]
 
     from datetime import datetime, timezone
 
