@@ -34,26 +34,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-# """ To be tested later
-# def _prefer_slug(title: str, slug: str) -> bool:
-#     if not slug:
-#         return False
-#     if not title:
-#         return True
-#     has_trademark = any(ch in title for ch in "™®©")
-#     title_words = len(title.split())
-#     slug_words = len(slug.split())
-#     return (has_trademark and slug_words >= 2) or (title_words <= 2 and slug_words >= 3)
-
-
-# def _build_candidate_queries(primary: str, secondary: str | None = None) -> list[str]:
-#     queries: list[str] = []
-#     for candidate in (primary, secondary or ""):
-#         cleaned = candidate.strip()
-#         if cleaned and cleaned.lower() not in {q.lower() for q in queries}:
-#             queries.append(cleaned)
-#     return queries
-# """
 
 @app.get("/health")
 async def health_check() -> dict[str, str]:
@@ -108,46 +88,6 @@ async def find_matches(payload: SearchRequest) -> PicksResponse:
             matched_items = results
             used_query = q
             break
-
-# if raw_url:
-#         try:
-#             scraped = await scrape_product_page(raw_url)
-#         except ScrapeError as exc:
-#             raise HTTPException(status_code=422, detail=str(exc)) from exc
-
-#         raw_title = (scraped.get("title") or "").strip()
-#         slug_title = (scraped.get("slug_title") or "").strip()
-#         first_query, second_query = (
-#             (slug_title, raw_title) if _prefer_slug(raw_title, slug_title) else (raw_title, slug_title)
-#         )
-#         candidate_queries = _build_candidate_queries(first_query, second_query)
-
-#         source_info = SourceProduct(
-#             source_type="url",
-#             raw_title=raw_title or slug_title,
-#             cleaned_queries=candidate_queries,
-#             price=scraped.get("price"),
-#             currency=scraped.get("currency"),
-#             image_url=scraped.get("image_url"),
-#             source_url=scraped.get("source_url"),
-#         )
-#     else:
-#         candidate_queries = _build_candidate_queries(manual_name)
-#         notes.append("Searched by manual product name; URL-based matching is typically more specific.")
-#         source_info = SourceProduct(
-#             source_type="manual_name",
-#             raw_title=manual_name,
-#             cleaned_queries=candidate_queries,
-#         )
-
-#     matched_items = []
-#     used_query = candidate_queries[0] if candidate_queries else ""
-#     for q in candidate_queries:
-#         results = await search_aliexpress_products(keywords=q, currency=currency, page_size=30)
-#         if results:
-#             matched_items = results
-#             used_query = q
-#             break
 
     if used_query and queries and used_query != queries[0]:
         notes.append(f"Used fallback search query: '{used_query}'.")
