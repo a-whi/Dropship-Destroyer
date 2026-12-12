@@ -47,3 +47,4 @@ class PicksResponse(BaseModel):
     cheapest: Optional[CandidateProduct] = None
     evaluated_count: int = 0
     notes: list[str] = []
+    aliexpress_search_url: str | None = None

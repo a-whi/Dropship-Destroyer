@@ -22,6 +22,10 @@ const contentCheapest = document.getElementById("content-cheapest");
 const contentBestValue = document.getElementById("content-best-value");
 const contentHighestRated = document.getElementById("content-highest-rated");
 
+const notRightBox = document.getElementById("not-right-box");
+const aeQueryLabel = document.getElementById("ae-query-label");
+const aeSearchLink = document.getElementById("ae-search-link");
+
 function isHttpUrl(text) {
   const lower = text.trim().toLowerCase();
   return lower.startsWith("http://") || lower.startsWith("https://");
@@ -155,6 +159,30 @@ function renderPickCard(container, item, currency) {
   container.appendChild(linkBtn);
 }
 
+function updateNotRightBox(data) {
+  if (!notRightBox || !aeQueryLabel || !aeSearchLink) return;
+
+  const source = data.source_product || {};
+  const searchQuery =
+    (Array.isArray(source.cleaned_queries) && source.cleaned_queries[0]) ||
+    source.raw_title ||
+    queryInput.value.trim() ||
+    "";
+
+  if (!searchQuery) {
+    notRightBox.classList.add("hidden");
+    return;
+  }
+
+  const aeUrl =
+    data.aliexpress_search_url ||
+    `https://www.aliexpress.com/wholesale?SearchText=${encodeURIComponent(searchQuery)}`;
+
+  aeQueryLabel.textContent = searchQuery;
+  aeSearchLink.href = aeUrl;
+  notRightBox.classList.remove("hidden");
+}
+
 function renderResults(data) {
   const currency = data.currency || currencySelect.value || "AUD";
   const source = data.source_product || {};
@@ -187,6 +215,7 @@ function renderResults(data) {
   renderPickCard(contentCheapest, data.cheapest, currency);
   renderPickCard(contentBestValue, data.best_value, currency);
   renderPickCard(contentHighestRated, data.highest_rated, currency);
+  updateNotRightBox(data);
 
   homeView.classList.add("hidden");
   resultsView.classList.remove("hidden");
