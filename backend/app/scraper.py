@@ -155,7 +155,6 @@ def _extract_fallback_price(soup: BeautifulSoup) -> Optional[float]:
 
 async def scrape_product_page(url: str, timeout_seconds: float = 8.0) -> dict:
     safe_url = validate_public_url(url)
-    #slug_title = _title_from_url_slug(safe_url) # Added slug_title extraction for fallback title handling in case scraping fails or is blocked.
     shopify_url = _shopify_json_url(safe_url)
     if shopify_url:
         shopify_url = validate_public_url(shopify_url)
@@ -198,7 +197,6 @@ async def scrape_product_page(url: str, timeout_seconds: float = 8.0) -> dict:
                         "price": None,
                         "currency": None,
                         "source_url": safe_url,
-                        #"slug_title": slug_title,
                     }
                 raise ScrapeError(
                     f"Store blocked automated page access (HTTP {resp.status_code}). "
@@ -248,5 +246,4 @@ async def scrape_product_page(url: str, timeout_seconds: float = 8.0) -> dict:
         "price": price,
         "currency": str(currency).strip().upper() if currency else None,
         "source_url": str(resp.url),
-        #"slug_title": slug_title, #Edit: Added slug_title to the returned dictionary for better debugging and fallback handling.
     }
