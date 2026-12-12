@@ -1,6 +1,7 @@
 // Update this URL once your FastAPI backend is hosted publicly (e.g. Render/Railway/Fly)
 // const API_BASE_URL = "http://127.0.0.1:8000";
 const API_BASE_URL = "https://dropship-destroyer.onrender.com".replace(/\/+$/, "");
+
 const searchForm = document.getElementById("search-form");
 const queryInput = document.getElementById("query-input");
 const currencySelect = document.getElementById("currency-select");
@@ -82,6 +83,9 @@ function setLoading(isLoading) {
 function resetToHome() {
   clearError();
   queryInput.value = "";
+  if (notRightBox) {
+    notRightBox.classList.add("hidden");
+  }
   resultsView.classList.add("hidden");
   loadingView.classList.add("hidden");
   homeView.classList.remove("hidden");
