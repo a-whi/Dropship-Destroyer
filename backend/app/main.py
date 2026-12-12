@@ -83,7 +83,7 @@ async def find_matches(payload: SearchRequest) -> PicksResponse:
     matched_items = []
     used_query = queries[0] if queries else ""
     for q in queries:
-        results = await search_aliexpress_products(keywords=q, currency=currency, page_size=10)
+        results = await search_aliexpress_products(keywords=q, currency=currency, page_size=30)
         if results:
             matched_items = results
             used_query = q
