@@ -8,7 +8,9 @@ import httpx
 
 """
 This file contains functions for interacting with the AliExpress Affiliate API,
-including signing requests, searching for products.
+including signing requests, searching for products, and handling mock responses
+for testing purposes. It also includes a fallback to mock data if the API is not
+configured or if the USE_MOCK_API environment variable is set to true.
 """
 
 ALIEXPRESS_GATEWAY = os.getenv("ALIEXPRESS_GATEWAY", "https://api-sg.aliexpress.com/sync")
@@ -23,12 +25,13 @@ def _sign_params(params: dict[str, str], app_secret: str) -> str:
 async def search_aliexpress_products(
     keywords: str,
     currency: str = "AUD",
-    page_size: int = 30,
+    page_size: int = 10,
 ) -> list[dict[str, Any]]:
     app_key = os.getenv("ALIEXPRESS_APP_KEY", "")
     app_secret = os.getenv("ALIEXPRESS_APP_SECRET", "")
     tracking_id = os.getenv("ALIEXPRESS_TRACKING_ID", "default")
 
+    
     from datetime import datetime, timezone
 
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
