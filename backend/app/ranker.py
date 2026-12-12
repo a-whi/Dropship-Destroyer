@@ -11,7 +11,6 @@ from raw scraped data, including price conversion, rating parsing, and value sco
 
 # Optional rough FX fallback if API returns a non-target currency
 USD_TO_AUD_RATE = 1.53
-DEFAULT_UNRATED_SCORE = 4.0
 
 
 def _to_target_currency(amount: float, item_currency: str, target_currency: str) -> float:
@@ -62,19 +61,9 @@ def _parse_price(raw_val: Any) -> float | None:
         return None
 
 
-def _effective_rating(rating_score: float | None, fallback: float = DEFAULT_UNRATED_SCORE) -> float:
-    return rating_score if (rating_score is not None and rating_score > 0) else fallback
-
-
-def normalize_candidates(
-    raw_items: list[dict[str, Any]],
-    target_currency: str,
-    max_candidates: int = 50,
-) -> list[CandidateProduct]:
-    limit = max(1, min(max_candidates, 100))
+def normalize_candidates(raw_items: list[dict[str, Any]], target_currency: str) -> list[CandidateProduct]:
     candidates: list[CandidateProduct] = []
-
-    for idx, item in enumerate(raw_items[:limit]):
+    for idx, item in enumerate(raw_items[:10]):
         price_raw = _parse_price(
             item.get("target_sale_price")
             or item.get("sale_price")
@@ -116,52 +105,46 @@ def normalize_candidates(
     return candidates
 
 
-def _compute_value_score(item: CandidateProduct) -> float:
-    # Use actual rating when present; otherwise use a neutral baseline so unreviewed items aren't dropped
-    effective_rating = _effective_rating(item.rating_score)
-    # Soften exponent (1.35 instead of 2.0) so low price still has strong weight when ratings are absent
-    rating_factor = (effective_rating / 5.0) ** 1.35
-    # Gentle order confidence boost (1.0x up to ~1.35x) without zeroing out 0-order listings
-    sales_boost = 1.0 + min(0.35, math.log10(max(item.orders_count, 0) + 1) / 10.0)
-    safe_price = max(item.price, 0.01)
-    return round((rating_factor * sales_boost) / safe_price, 6)
-
-
 def select_picks(
     raw_items: list[dict[str, Any]],
     target_currency: str,
-    max_candidates: int = 50,
 ) -> tuple[CandidateProduct | None, CandidateProduct | None, CandidateProduct | None, list[str], int]:
     notes: list[str] = []
-    pool = normalize_candidates(raw_items, target_currency, max_candidates=max_candidates)
-    if not pool:
-        return None, None, None, ["No valid priced products found in search results."], 0
+    top_10 = normalize_candidates(raw_items, target_currency)
+    if not top_10:
+        return None, None, None, ["No valid priced products found in top results."], 0
 
-    # 1. Cheapest (no review or sales filter)
-    cheapest = min(pool, key=lambda c: c.price)
+    # 1. Cheapest (no review guardrail)
+    cheapest = min(top_10, key=lambda c: c.price)
 
-    # 2. Highest rated (prefers real ratings, then orders, then lower price; unrated items sort after rated ones)
+    # 2. Highest rated (no review/sales guardrail; items without ratings sort last)
     highest_rated = max(
-        pool,
+        top_10,
         key=lambda c: (
             c.rating_score if c.rating_score is not None else -1.0,
             c.orders_count,
             -c.price,
         ),
     )
-    if highest_rated.rating_score is None:
-        notes.append("No star/feedback ratings available on candidates; highest-rated pick fell back to top volume/price.")
 
-    # 3. Best value across ALL valid priced candidates (unrated & 0-order items included via neutral fallback)
-    unrated_count = sum(1 for c in pool if c.rating_score is None)
-    for item in pool:
-        item.value_score = _compute_value_score(item)
+    # 3. Best price-to-rating (remove items with no review; factor in sales volume)
+    reviewed_pool = [c for c in top_10 if c.rating_score is not None]
+    with_sales_pool = [c for c in reviewed_pool if c.orders_count > 0]
+    ratio_pool = with_sales_pool if with_sales_pool else reviewed_pool
 
-    best_value = max(pool, key=lambda c: c.value_score or 0.0)
+    best_value: CandidateProduct | None = None
+    if ratio_pool:
+        for item in ratio_pool:
+            # Sales confidence multiplier (1.0x up to ~1.5x for high order volume)
+            sales_boost = 1.0 + min(0.5, math.log10(item.orders_count + 1) / 6.0)
+            # Higher rating and sales_boost over lower price => higher value_score
+            score = ((item.rating_score or 0.0) ** 2) * sales_boost / item.price
+            item.value_score = round(score, 4)
+        best_value = max(ratio_pool, key=lambda c: c.value_score or 0.0)
+    else:
+        # Fallback if none of the top 10 have a review: pick item closest to median price
+        med_price = median(c.price for c in top_10)
+        best_value = min(top_10, key=lambda c: abs(c.price - med_price))
+        notes.append("No reviewed items in top 10; selected median-priced item for best value fallback.")
 
-    if unrated_count == len(pool):
-        notes.append("No ratings reported on returned items; best value used a neutral 4.0/5 baseline with price and sales volume.")
-    elif unrated_count > 0:
-        notes.append(f"{unrated_count} of {len(pool)} candidates had no rating and used a neutral 4.0/5 baseline in value scoring.")
-
-    return best_value, highest_rated, cheapest, notes, len(pool)
+    return best_value, highest_rated, cheapest, notes, len(top_10)
